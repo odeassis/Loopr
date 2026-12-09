@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_breakfast">Café da manhã</string>
+    <string name="demo_lunch">Almoço</string>
+    <string name="demo_snack">Lanche da tarde</string>
+    <string name="demo_dinner">Jantar</string>
+    <string name="demo_breakfast_instructions">Iogurte com aveia e banana.</string>
+    <string name="demo_lunch_instructions">Arroz, feijão, frango grelhado e salada.</string>
+    <string name="demo_lunch_explanation">Combine uma opção de reserva para os dias em que for almoçar fora de casa.</string>
+    <string name="demo_alternative_wrap">Wrap de frango com legumes</string>
+    <string name="demo_alternative_wrap_instructions">Use o frango e os legumes preparados para o almoço como recheio.</string>
+    <string name="demo_alternative_wrap_when">Quando precisar levar o almoço com você.</string>
+    <string name="demo_alternative_buffet">Almoço no buffet</string>
+    <string name="demo_alternative_buffet_instructions">Procure arroz, feijão, frango grelhado e uma porção de legumes.</string>
+    <string name="demo_alternative_buffet_when">Quando o almoço de costume não estiver disponível e houver um buffet por perto.</string>
+    <string name="demo_snack_instructions">Uma pera e iogurte natural.</string>
+    <string name="demo_dinner_instructions">Sopa de legumes com torradas.</string>
+</resources>

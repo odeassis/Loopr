@@ -1,0 +1,93 @@
+# Nulltri implementation plan
+
+**Status — proposed delivery plan.** The clinical pilot scope comes from the product proposal. This plan adds the timed meal schedule to the core Android experience and defines the daily food board and protocols as separate experiments. The professional surface for v1 is the web dashboard. The Android app serves patients.
+
+The discovery source is the separately maintained `nulltri-proposal.md`.
+
+## Product and release scope
+
+| Scope | What to deliver | Release decision |
+| --- | --- | --- |
+| Clinical pilot | Nutritionist dashboard for consultation, manual assessment, plan publication, and follow-up. Android Today and weekly Plan with tappable meal icons, nutritionist guidance, approved alternatives, linked recipes, optional priority-meal reminder, one-tap outcomes, and Progress for released results. | Required for the founding-clinic pilot. |
+| Daily food board | **Food** captures a meal photo, turns it into a sticker, and lets the patient place it on a private daily board. The patient can share a rendered image of the board. | Build an early prototype in parallel. Offer it as an optional pilot feature after the capture, privacy, and sharing checks pass. |
+| Protocols | Explore short, recurring instructions for getting ready for meals or handling disruptions, with manual check-ins and historical versions. | Test whether a recurring action earns a place beyond meal guidance. Establish the author, audience, and visibility before building a dedicated surface. |
+
+Keep manual assessment and plan entry in the pilot. Follow the proposal’s later scope for automatic AVABio capture, wearables, and nutritional calculations. Food photo processing is for visual presentation. Its output is image pixels with transparency, with no calorie, nutrient, portion, ingredient, or adherence inference.
+
+## What to carry forward from Loopr
+
+| Reference | Apply it to Nulltri |
+| --- | --- |
+| Loopr’s Today dial places meal icons in time and opens a selected meal using its identity. | Render a schedule from **prescribed** meal times. Give patients a tappable icon and an accessible chronological list that open the same dated meal. The schedule works from the moment a plan is published, before the first photo or outcome. [Dial inputs](../LooprPackages/Sources/TodayKit/DayDial/TodayDialInputs.swift) · [Meal selection](../LooprPackages/Sources/TodayKit/DayDial/Focus/TodayDialFocus.swift) |
+| Food Lens already uses Apple Vision to lift a foreground subject and falls back to a round crop. It also has a separate nutrition-estimation path. | Use the cutout, preview, and crop behavior as Android design references. Build the daily board and its export for Nulltri. Camera and image processing belong in the visual journal. [Cutout and fallback](../Loopr/Loopr/App/FoodLensArt.swift) · [Food Lens flow](../Loopr/Loopr/App/FoodLensModel.swift) |
+| RoutineKit has recurring rules, stable rule keys, immutable versions, and dated manual checks that retain the rule version. | Apply those patterns to dated meal outcomes and, if validated, to recurring protocol actions. Keep meal outcomes and protocol check-ins distinct so follow-up counts retain their meaning. [Routine models](../LooprPackages/Sources/RoutineKit/RoutineModels.swift) · [Routine store](../LooprPackages/Sources/RoutineKit/RoutineStore.swift) |
+| The Android migration proposes Compose state, stable navigation IDs, an injected clock, reproducible builds, accessibility checks, and synthetic fixtures. | Carry forward the relevant parts of `A01–A04`, `A12`, `A19`, and `A24–A25`. Build a new Kotlin app around clinic data and a private visual journal. Select the Android baseline against the pilot device list and use the original migration as an engineering reference. [Architecture](android-architecture.md) · [Backlog](tasks.md) · [Verification plan](migration_walkthrough.md) · [License and notices](../NOTICES.md) |
+
+## 1. Clinical workflow and meal schedule
+
+### Nutritionist dashboard
+
+1. Register the patient and start an initial consultation. Allow saving and resuming the draft. Use the founder’s consultation script to define the structured anamnesis and assessment fields. Preserve space for clinical notes.
+2. Manually enter or transcribe the weekly plan. Each meal has days of the week, a scheduled local time, a name, portions or instructions, and an optional nutritionist explanation and linked recipe. Mark one priority meal for the pilot and give it one or two approved alternatives, each with practical guidance on when to use it and a recipe where relevant. Preview the patient’s schedule and meal detail before publishing.
+3. Let the nutritionist finalize the consultation, publish the plan with an effective date, and release selected assessment results and comments as independent actions. Grant patient access during the consultation so the patient can find the priority meal and alternative on their phone.
+4. Show a follow-up summary by date, outcome, alternative, and reported reason, with daily drill-down. Create the follow-up as a distinct consultation. Record what the patient confirmed, what guidance changed, and why.
+
+### Android patient app
+
+- **Today** opens on the patient’s local date and shows all prescribed meals in time order, with the priority meal easy to find. Give icons readable names and times. Use the chronological list when meals are close together, text is enlarged, or alternate navigation is needed. **Plan** shows the recurring week and resolves the plan in effect for a selected date.
+- **Meal detail** opens from Today, Plan, or a reminder with the same meal occurrence. Show time, portions or instructions, the nutritionist’s explanation, approved alternatives with their use cases, and linked recipes. Keep the priority meal’s **View alternatives** and outcome actions directly accessible. A **Take photo** action, when available, opens Food with the same meal and date preselected.
+- **Outcome** is one tap for **Followed the plan**, **Used an alternative**, or **Did it differently**. Record the outcome immediately. If the patient logs from an alternative’s detail, preselect that option. Otherwise let them identify the option in an optional follow-up step. A reason is optional and can be added after the tap. **No record** is the absence of a submitted outcome for a scheduled meal. A photo, an opened alternative, or a fired reminder never creates an outcome.
+- **Reminder** is an optional daily local notification for the priority meal at a patient-selected time. Keep lock-screen text generic. Route by scheduled date and stable meal identity, including late taps. Recompute future reminders when the plan or relevant time zone changes. Use ordinary inexact scheduling and cover notification denial, reboot, and disabled reminders. [Android alarm guidance](https://developer.android.com/develop/background-work/services/alarms)
+- **Progress** groups released results and nutritionist comments by consultation date. Patient endpoints return the released fields only. Show a clear state for an invitation with no published plan, an unscheduled day, or a consultation with no released results yet.
+
+## 2. Food capture, stickers, and daily board
+
+### Patient experience
+
+1. Open **Food** to see the selected day’s board. Start the camera from Food or a meal detail. From Food, start with today and allow the patient to choose a scheduled meal or add a photo without a plan association. Preserve a date selected explicitly from a historic meal.
+2. Take a still photo with CameraX. Allow selecting an image with Android Photo Picker as a fallback when camera access is denied or the photo already exists. Normalize rotation and size, isolate the plate or food on-device, and show the cutout before saving. Offer retake or a simple crop when the mask is unavailable, incomplete, or includes distracting objects. [CameraX capture](https://developer.android.com/media/camera/camerax/take-photo) · [Android Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker)
+3. Tap **Add to board** to place the sticker in the selected day. Start the prototype with a fixed layout ordered by scheduled meal time, with extra photos ordered by capture time. Let patients move or remove a sticker using controls accessible without drag. Treat one sticker per scheduled meal, with explicit replacement, as a prototype default. Test whether patients want several photos per meal or freer placement before expanding the editor.
+4. Reopen the board and see the same composition. Patients can keep it private, edit it later, or share a full or partial day. Empty meal slots carry no adherence judgment. The board is a visual record of the meals the patient chose to photograph.
+5. **Share** opens a preview of the exact image to be sent. Render a single portrait board image and pass a temporary read-only content URI through the Android Sharesheet. Patients choose the destination and complete any post in that app. Render the export from approved board elements only, with a neutral title and food imagery. Drop source image metadata and exclude patient and clinic identifiers, plan guidance, assessment results, outcome notes, and location from the export. Review the visual preview for incidental people or recognizable backgrounds. [Android file sharing](https://developer.android.com/training/secure-file-sharing) · [Send images with the Sharesheet](https://developer.android.com/develop/ui/compose/sharing/send)
+
+### Android implementation and evaluation
+
+- **Cutout prototype.** Try ML Kit Subject Segmentation behind a small image-to-mask interface. It is a beta, general-purpose model downloaded through Google Play services. Exercise first use before the model is ready, a device where it is unavailable, and offline use after installation. Keep the crop path usable immediately. Evaluate a bundled on-device model only if the prototype demonstrates a device coverage or quality gap worth addressing. [ML Kit Android subject segmentation](https://developers.google.com/ml-kit/vision/subject-segmentation/android)
+- **Photo lifecycle.** Use app-private temporary storage while capture, crop, and preview are in progress. Persist the accepted sticker or crop and placement after confirmation, and clear the temporary source after save or discard. Strip metadata when writing the accepted visual. Reconcile incomplete writes and orphan files after restart. Scope local boards to the active account, exclude their files from backup for the experiment, and clear them with account data removal. Explain the device-local scope in the feature. Keep media outside the clinic API, dashboard, telemetry, and model providers. Clean up the temporary share file after its access window. An exported copy is under the recipient’s control.
+- **Quality evidence.** Use representative test photos with permission or synthetic fixtures. Cover multiple dishes, bowls and drinks, reflective plates, low light, busy tables, hands or faces in frame, large and rotated photos, and low-memory devices. Record time to usable preview, retries, crops, cutout acceptance, and export failures. Define acceptable quality and latency using the first device trials before enabling the experiment for patients.
+- **Ritual hypothesis.** Look for patients who return on multiple days and choose to keep or share a board without prompting. Start with interviews and, if approved, minimal opt-in counts for capture, placement, return on a later day, and share-sheet opens. A share-sheet open is an expression of intent. Use voluntary reports to learn whether people posted or sent a board and why. Use repeat board creation and reported sharing to decide whether to expand the experiment.
+
+## 3. Protocol exploration
+
+Start with a test of the simplest coherent version. The nutritionist publishes a short recurring instruction with a title, explanation, weekdays, and optional link to a meal. One example is a reminder to pack the agreed backup before a workday lunch. Show it inside the associated meal or in a small Today section with a manual check-in. Use stable rule IDs and effective-dated versions so edits preserve prior check-ins.
+
+Before building a Protocol tab or authoring tools, test whether patients understand the distinction between the recurring action and the three meal outcomes. Ask the founder whether seeing the check-in would change follow-up guidance. Confirm who authors or activates a protocol, who sees the history, and whether reusable clinic templates are warranted. Keep the first prototype to one manual action and a small set of due days. Treat patient-authored protocols, template libraries, experiments, scores, and automated readings as later decisions. [Loopr rule cadence and checks](../LooprPackages/Sources/RoutineKit/RoutineModels.swift)
+
+## Architecture and data contracts
+
+| Boundary | First implementation |
+| --- | --- |
+| Clinic backend | Authoritative consultations, plans, releases, and outcomes. Apply `tenant_id` and row-level security from the first migration. Enforce active clinic membership, practitioner privileges, and patient ownership. Audit publication, release, and access changes. Exercise policies with two clinics and at least two patients in the same clinic. |
+| Plan and meal occurrence | Store immutable published plan versions and a clinic-selected effective local date. Resolve one version for a patient and date. Reject overlapping or retroactive changes that would recast prior logged meals. Use a stable occurrence key made from a meal slot, plan version, and local date. Preserve the patient’s schedule time-zone context. Retain occurrence time/day separately from when the patient recorded the outcome. |
+| Patient read and write model | Serve published schedules and released results through authenticated endpoints. In Compose, use a repository with a Room cache for the published plan and a small durable outbox for meal outcomes. Give queued actions stable request IDs and enforce one current outcome per occurrence. Preserve newer edits if a prior write is retried. Show pending sync and handle stale-plan conflicts while preserving the guidance the patient saw. Give the patient a sync or discard choice for pending outcomes before sign-out. Clear clinical caches, queues, and reminders at sign-out or detected revocation. [Android offline-first data layer](https://developer.android.com/topic/architecture/data-layer/offline-first) |
+| Private board | Store board date, sticker asset reference, optional meal occurrence reference, and position locally. Keep the media lifecycle independent of the clinical outcome. Changing or deleting a sticker leaves the patient’s meal log intact. |
+| Protocol experiment | Use separate rule versions and dated check-ins if validated. Reuse date, reminder, and history primitives from meals. Include check-ins in a clinic view only after agreeing visibility and a specific follow-up use. |
+
+Before enrolling patients, agree the clinic’s and product operator’s privacy roles, processing purposes and applicable LGPD bases, retention, and access revocation. Verify that patient responses expose only the fields intended for that patient and that logs and exports contain only data intended for their recipients. Use synthetic data until the team verifies those boundaries. [LGPD, especially Articles 5 and 11](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html)
+
+## Delivery order and acceptance
+
+| ID | Work and dependency | Evidence to move forward |
+| --- | --- | --- |
+| N01 | Pin the Loopr reference and inventory copied assets and notices. Set up Android and dashboard builds and CI. With the founder, settle the consultation fields, patient access flow, and meal schedule time-zone rule. | Clean builds pass. A synthetic patient and assigned practitioner sign in and see the right role. Cross-clinic and cross-patient requests fail. |
+| N02 | Build the first clinical journey after N01. Draft and preview one recurring schedule, publish a priority meal and alternative, show its icon and detail on Android, then send an outcome to the follow-up summary. | A tester completes the flow without photos or wearables. Publish a future-dated revision and verify past outcomes retain the original details. Exercise midnight, overlapping meal times, travel, and offline logging followed by retry. |
+| N03 | Complete clinical pilot scope after N02. Add linked recipes, full weekly Plan, optional reminder, manual assessment and selective release, Progress, and a follow-up consultation with review. | A founder rehearsal covers draft/resume, patient access, publish, alternative discovery, outcome review, and selective release. Test large text, TalkBack, process death, sign-out, and a late reminder opening the correct date. Verify unreleased clinical fields are absent from patient API responses. |
+| N04 | Prototype capture and cutouts with test images alongside N01–N03. Implement board persistence and export after the cutout/crop flow is usable. | Capture or import a photo, preview and place the sticker, reopen the board, and share its image. Run permission denial, model unavailable, process restart, delete or replace, share cancellation, and export-content checks before offering it to patients. |
+| N05 | Run the founding-clinic pilot after N03. Enable the board only once N04 passes. Use a separate protocol prototype after observing a recurring need in consultations or the pilot. | Record clinical and board observations independently. Use recurring patient needs and actionable follow-up evidence to decide whether to expand board editing or implement protocols. |
+
+### Pilot measures
+
+- Recruit **6–8 Android patients** with a first consultation and scheduled follow-up. Observe **14 days**. Count eligible patients excluded because they use an iPhone. Distinguish the in-consultation walkthrough from the patient’s first use at home.
+- The clinical value targets are **at least three patients** who used an alternative during an unexpected meal and report that it helped, and **at least two follow-ups** where the nutritionist confirms a pattern with the patient and adjusts guidance.
+- Time **up to 10 minutes** to enter and publish an already-defined plan and **up to 5 minutes** to review a patient’s progress before follow-up. Measure dashboard time separately from the clinical consultation.
+- Track separately whether the board is easy to make and worth returning to or sharing. For protocols, look for the same practical action across patients or visits and a clear example of how recording it would inform care.

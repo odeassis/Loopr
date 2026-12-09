@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nulltri</string>
+    <string name="today">Hoje</string>
+    <string name="meal_plan">Plano alimentar</string>
+    <string name="meal_schedule">Horários das refeições</string>
+    <string name="no_meals">Nenhuma refeição planejada para este dia.</string>
+    <string name="no_published_plan">Seu plano alimentar aparecerá aqui quando for publicado pelo nutricionista.</string>
+    <string name="previous_week">Semana anterior</string>
+    <string name="next_week">Próxima semana</string>
+    <string name="previous_day">Dia anterior</string>
+    <string name="next_day">Próximo dia</string>
+    <string name="today_date">Hoje, %1$s</string>
+    <string name="back_to_today">Voltar para hoje</string>
+    <string name="priority_meal">Refeição prioritária</string>
+    <string name="back_to_schedule">Voltar aos horários</string>
+    <string name="meal_unavailable">Esta refeição não está mais disponível para o dia selecionado.</string>
+    <string name="meal_date_time">%1$s · %2$s</string>
+    <string name="meal_instructions">Sua refeição</string>
+    <string name="nutritionist_guidance">Orientação do nutricionista</string>
+    <string name="hide_alternatives">Ocultar alternativas</string>
+    <string name="view_alternatives">Ver alternativas</string>
+    <string name="when_to_use">Quando escolher esta opção</string>
+    <string name="demo_plan">Plano de exemplo</string>
+</resources>

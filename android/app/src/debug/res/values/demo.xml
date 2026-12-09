@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_breakfast">Breakfast</string>
+    <string name="demo_lunch">Lunch</string>
+    <string name="demo_snack">Afternoon snack</string>
+    <string name="demo_dinner">Dinner</string>
+    <string name="demo_breakfast_instructions">Yogurt with oats and banana.</string>
+    <string name="demo_lunch_instructions">Rice, beans, grilled chicken and a side salad.</string>
+    <string name="demo_lunch_explanation">Keep a backup option handy on days when lunch away from home is likely.</string>
+    <string name="demo_alternative_wrap">Chicken and vegetable wrap</string>
+    <string name="demo_alternative_wrap_instructions">Use the chicken and vegetables prepared for lunch as the filling.</string>
+    <string name="demo_alternative_wrap_when">When you need a packed lunch you can take with you.</string>
+    <string name="demo_alternative_buffet">Lunch at a buffet</string>
+    <string name="demo_alternative_buffet_instructions">Look for rice, beans, grilled chicken and a side of vegetables.</string>
+    <string name="demo_alternative_buffet_when">When your usual lunch is unavailable and there is a buffet nearby.</string>
+    <string name="demo_snack_instructions">A pear and plain yogurt.</string>
+    <string name="demo_dinner_instructions">Vegetable soup with toast.</string>
+</resources>
